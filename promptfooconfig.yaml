@@ -1,0 +1,32 @@
+description: "SpecForge Pipeline Functional Tests"
+
+prompts:
+  - "{{project_idea}}"
+
+providers:
+  - id: "exec:python specforge_provider.py"
+    label: "specforge-v3"
+    config:
+      maxConcurrency: 1   # run one test at a time to avoid overloading
+
+defaultTest:
+  assert:
+    - type: not-undefined
+      value: output.user_stories
+    - type: javascript
+      value: |
+        output.user_stories && Array.isArray(output.user_stories) && output.user_stories.length >= 3;
+    - type: javascript
+      value: |
+        output.qa_report && typeof output.qa_report.status === 'string';
+    - type: javascript
+      value: |
+        output.sdd && output.sdd.length > 100;
+
+tests:
+  - vars:
+      project_idea: "Build a simple Todo list app with FastAPI backend and React frontend."
+  - vars:
+      project_idea: "Create a user authentication API with JWT and email verification."
+  - vars:
+      project_idea: "A blog platform with comments and user profiles."
